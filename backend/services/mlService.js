@@ -1,0 +1,27 @@
+const axios = require("axios");
+
+const detectLanguage = async (text) => {
+    try {
+        const response = await axios.post(
+            `${process.env.ML_API_URL}/predict`,
+            { text },
+            { timeout: 10000 }
+        );
+        return response.data;
+    } catch (error) {
+        // Pass FastAPI's 400 validation message through cleanly
+        if (error.response) {
+            const err = new Error(error.response.data?.detail || "ML service error");
+            err.statusCode = error.response.status;
+            throw err;
+        }
+
+        const err = new Error(
+            "Could not reach ML service. Make sure FastAPI is running on port 8000."
+        );
+        err.statusCode = 503;
+        throw err;
+    }
+};
+
+module.exports = { detectLanguage };

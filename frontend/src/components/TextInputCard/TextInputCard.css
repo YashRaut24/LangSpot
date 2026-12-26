@@ -45,7 +45,7 @@
 }
 
 .input-textarea::placeholder {
-  color: #938a7c;
+  color: var(--placeholder-color);
 }
 
 .input-textarea:focus {
@@ -81,12 +81,12 @@
 .btn-primary:hover:not(:disabled) {
   background: var(--accent-hover);
   transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0px var(--ink);
+  box-shadow: 4px 4px 0px var(--shadow-color);
 }
 
 .btn-primary:active:not(:disabled) {
   transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0px var(--ink);
+  box-shadow: 1px 1px 0px var(--shadow-color);
 }
 
 .btn-secondary {

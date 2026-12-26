@@ -32,7 +32,7 @@
   background: var(--surface);
   border: 2px solid var(--ink);
   border-radius: var(--radius);
-  box-shadow: 4px 4px 0px #1f1d1a;
+  box-shadow: 4px 4px 0px var(--shadow-color);
   padding: 22px;
   display: flex;
   flex-direction: column;
@@ -80,7 +80,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  box-shadow: 3px 3px 0px rgba(31, 29, 26, 0.12);
+  box-shadow: 3px 3px 0px var(--shadow-nav);
 }
 
 .lang-tile-code {

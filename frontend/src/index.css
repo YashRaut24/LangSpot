@@ -1,5 +1,6 @@
 :root {
   --bg: #f6f2ea;
+  --dot-color: rgba(31, 29, 26, 0.08);
   --surface: #fffdf8;
   --surface-tint: #f2eadc;
   --ink: #1f1d1a;
@@ -12,11 +13,36 @@
   --sage-soft: #e3f0ec;
   --danger: #b42318;
   --danger-soft: #fdeceb;
+  --bar-muted: #a59b8b;
+  --placeholder-color: #938a7c;
+  --shadow-color: #1f1d1a;
+  --shadow-nav: 4px 4px 0px rgba(31, 29, 26, 0.14);
+  --shadow-card: 5px 5px 0px var(--shadow-color);
+  --shadow-btn: 3px 3px 0px var(--shadow-color);
   --font-display: "Fraunces", Georgia, serif;
   --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --radius: 16px;
-  --shadow-card: 5px 5px 0px #1f1d1a;
-  --shadow-btn: 3px 3px 0px #1f1d1a;
+}
+
+[data-theme="dark"] {
+  --bg: #171512;
+  --dot-color: rgba(243, 236, 224, 0.06);
+  --surface: #211e1a;
+  --surface-tint: #2b2620;
+  --ink: #f3ece0;
+  --ink-muted: #b3a898;
+  --border: #3d362d;
+  --accent: #d95a3c;
+  --accent-hover: #e56d50;
+  --accent-soft: rgba(217, 90, 60, 0.18);
+  --sage: #58ad95;
+  --sage-soft: rgba(88, 173, 149, 0.18);
+  --danger: #f06c62;
+  --danger-soft: rgba(240, 108, 98, 0.16);
+  --bar-muted: #6e6456;
+  --placeholder-color: #82786a;
+  --shadow-color: #0b0907;
+  --shadow-nav: 4px 4px 0px rgba(0, 0, 0, 0.38);
 }
 
 * {
@@ -28,11 +54,12 @@
 body {
   font-family: var(--font-body);
   background-color: var(--bg);
-  background-image: radial-gradient(rgba(31, 29, 26, 0.08) 1px, transparent 1px);
+  background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
   background-size: 22px 22px;
   color: var(--ink);
   line-height: 1.55;
   min-height: 100vh;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 a {
@@ -46,12 +73,6 @@ input,
 select {
   font-family: inherit;
 }
-
-::selection {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
 
 ::selection {
   background: var(--accent-soft);

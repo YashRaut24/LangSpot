@@ -2,7 +2,7 @@
   background: var(--surface);
   border: 2px solid var(--ink);
   border-radius: var(--radius);
-  box-shadow: 4px 4px 0px #1f1d1a;
+  box-shadow: 4px 4px 0px var(--shadow-color);
   padding: 20px;
   display: flex;
   flex-direction: column;
@@ -12,7 +12,7 @@
 
 .history-item:hover {
   transform: translate(-1px, -1px);
-  box-shadow: 5px 5px 0px #1f1d1a;
+  box-shadow: 5px 5px 0px var(--shadow-color);
 }
 
 .history-item-top {

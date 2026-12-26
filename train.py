@@ -1,19 +1,12 @@
 import pandas as pd
-import re
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import classification_report
 from pickle import dump
+from preprocess import clean_function
 
 data = pd.read_csv("data/Code_0.csv")
-
-def clean_function(text):
-    text = re.sub(r'<[^>]+>', ' ', str(text))
-    text = re.sub(r'http\S+|www\S+|@\S+', ' ', text)
-    text = re.sub(r'\d+', ' ', text)
-    text = re.sub(r'\s+', ' ', text).strip().lower()
-    return text
 
 data["clean_text"] = data["Text"].apply(clean_function)
 

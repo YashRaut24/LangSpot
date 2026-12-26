@@ -3,11 +3,11 @@ import "./Navbar.css";
 
 function Navbar() {
   return (
-    <header className="navbar">
-      <div className="navbar-inner">
+    <header className="navbar-wrap">
+      <div className="navbar">
         <NavLink to="/" className="navbar-brand">
-          <span className="navbar-dot" />
-          LangSpot
+          <span className="brand-stamp">L</span>
+          <span className="brand-name">LangSpot</span>
         </NavLink>
 
         <nav className="navbar-links">

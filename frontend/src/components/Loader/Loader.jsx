@@ -1,10 +1,14 @@
 import "./Loader.css";
 
-function Loader({ message = "Detecting language..." }) {
+function Loader({ message = "Reading your text..." }) {
   return (
-    <div className="loader">
-      <span className="loader-spinner" />
-      <span>{message}</span>
+    <div className="loader-card">
+      <div className="ink-dots" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
+      <p className="loader-text">{message}</p>
     </div>
   );
 }

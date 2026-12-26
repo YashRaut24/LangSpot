@@ -1,4 +1,3 @@
-import LanguageBadge from "../LanguageBadge/LanguageBadge";
 import ProbabilityBars from "../ProbabilityBars/ProbabilityBars";
 import "./ResultCard.css";
 
@@ -7,11 +6,13 @@ function ResultCard({ result }) {
     <section className="result-card">
       <div className="result-header">
         <div>
-          <p className="result-eyebrow">Detected Language</p>
-          <div className="result-title-row">
-            <h2 className="result-language">{result.predictedLanguage}</h2>
-            <LanguageBadge language={`${result.confidence.toFixed(2)}% match`} />
-          </div>
+          <p className="result-eyebrow">Looks like</p>
+          <h2 className="result-language">{result.predictedLanguage}</h2>
+        </div>
+
+        <div className="match-stamp" aria-label={`${result.confidence.toFixed(1)} percent match`}>
+          <span className="stamp-value">{Math.round(result.confidence)}%</span>
+          <span className="stamp-label">Match</span>
         </div>
       </div>
 

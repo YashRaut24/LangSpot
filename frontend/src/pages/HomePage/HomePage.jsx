@@ -5,6 +5,19 @@ import ResultCard from "../../components/ResultCard/ResultCard";
 import Loader from "../../components/Loader/Loader";
 import "./HomePage.css";
 
+const SUPPORTED_LANGUAGES = [
+  "English",
+  "French",
+  "Spanish",
+  "Portuguese",
+  "Italian",
+  "Swedish",
+  "Dutch",
+  "Turkish",
+  "German",
+  "Danish",
+];
+
 function HomePage() {
   const [text, setText] = useState("");
   const [result, setResult] = useState(null);
@@ -38,23 +51,56 @@ function HomePage() {
   return (
     <div className="home-page">
       <div className="home-hero">
-        <h1 className="home-title">Detect Any Language Instantly</h1>
+        <span className="hero-pill">10 languages supported</span>
+        <h1 className="home-title">
+          Spot the language behind <span className="title-highlight">every word.</span>
+        </h1>
         <p className="home-subtitle">
-          Instantly identify text across 10 languages and save your recent checks.
+          Drop in a sentence, message, or quote — we will tell you what language it is in seconds and keep your recent checks handy.
         </p>
       </div>
 
-      <TextInputCard
-        text={text}
-        setText={setText}
-        onDetect={handleDetect}
-        onClear={handleClear}
-        loading={loading}
-      />
+      <div className="studio-grid">
+        <div className="studio-left">
+          <TextInputCard
+            text={text}
+            setText={setText}
+            onDetect={handleDetect}
+            onClear={handleClear}
+            loading={loading}
+          />
+        </div>
 
-      {loading && <Loader />}
-      {error && <div className="error-banner">{error}</div>}
-      {result && <ResultCard result={result} />}
+        <div className="studio-right">
+          {loading && <Loader />}
+
+          {!loading && error && (
+            <div className="error-card">
+              <p className="error-title">Couldn&apos;t read that text</p>
+              <p className="error-message">{error}</p>
+            </div>
+          )}
+
+          {!loading && !error && result && <ResultCard result={result} />}
+
+          {!loading && !error && !result && (
+            <div className="idle-card">
+              <div className="idle-stamp">?</div>
+              <h2 className="idle-title">Your result appears here</h2>
+              <p className="idle-desc">
+                Paste a sentence on the left or tap a sample chip to see the detected language and closest matches.
+              </p>
+              <div className="idle-languages">
+                {SUPPORTED_LANGUAGES.map((lang) => (
+                  <span key={lang} className="idle-lang-tag">
+                    {lang}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,15 +1,18 @@
-.navbar {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+.navbar-wrap {
+  padding: 18px 20px 0;
   position: sticky;
   top: 0;
   z-index: 20;
 }
 
-.navbar-inner {
-  max-width: 960px;
+.navbar {
+  max-width: 1040px;
   margin: 0 auto;
-  padding: 14px 20px;
+  padding: 10px 16px;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 4px 4px 0px rgba(31, 29, 26, 0.14);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -19,53 +22,77 @@
 .navbar-brand {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--text);
+  gap: 10px;
 }
 
-.navbar-dot {
-  width: 10px;
-  height: 10px;
+.brand-stamp {
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  background: var(--primary);
+  background: var(--accent);
+  color: #fffdf8;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--ink);
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
 }
 
 .navbar-links {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .nav-link {
-  padding: 6px 12px;
-  border-radius: 8px;
-  font-size: 0.92rem;
-  font-weight: 500;
-  color: var(--text-muted);
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink-muted);
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .nav-link:hover {
-  background: var(--surface-subtle);
-  color: var(--text);
+  background: var(--surface-tint);
+  color: var(--ink);
 }
 
 .nav-link.active {
-  background: var(--primary-soft);
-  color: var(--primary);
+  background: var(--ink);
+  color: var(--surface);
 }
 
 @media (max-width: 640px) {
-  .navbar-inner {
+  .navbar-wrap {
+    padding: 12px 14px 0;
+  }
+
+  .navbar {
+    border-radius: 18px;
     flex-direction: column;
     align-items: flex-start;
-    padding: 12px 16px;
+    gap: 10px;
+    padding: 12px 14px;
   }
 
   .navbar-links {
     width: 100%;
     overflow-x: auto;
+  }
+
+  .nav-link {
+    padding: 6px 12px;
+    font-size: 0.86rem;
   }
 }

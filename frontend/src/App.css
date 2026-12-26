@@ -7,22 +7,25 @@
 .app-main {
   flex: 1;
   width: 100%;
-  max-width: 960px;
+  max-width: 1080px;
   margin: 0 auto;
-  padding: 32px 20px 56px;
+  padding: 28px 20px 56px;
 }
 
 .placeholder-page {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 2px solid var(--ink);
   border-radius: var(--radius);
-  padding: 40px 24px;
+  box-shadow: var(--shadow-card);
+  padding: 56px 24px;
   text-align: center;
-  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  color: var(--ink-muted);
 }
 
 @media (max-width: 640px) {
   .app-main {
-    padding: 20px 16px 40px;
+    padding: 18px 14px 40px;
   }
 }

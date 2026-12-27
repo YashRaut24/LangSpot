@@ -1,3 +1,4 @@
+import ClueHighlighter from "../ClueHighlighter/ClueHighlighter";
 import ProbabilityBars from "../ProbabilityBars/ProbabilityBars";
 import "./ResultCard.css";
 
@@ -15,6 +16,12 @@ function ResultCard({ result }) {
           <span className="stamp-label">Match</span>
         </div>
       </div>
+
+      <ClueHighlighter
+        text={result.text}
+        language={result.predictedLanguage}
+        clueWords={result.clueWords}
+      />
 
       <ProbabilityBars probabilities={result.topProbabilities} />
 

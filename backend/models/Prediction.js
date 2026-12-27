@@ -8,6 +8,14 @@ const probabilitySchema = new mongoose.Schema(
     { _id: false }
 );
 
+const clueWordSchema = new mongoose.Schema(
+    {
+        word: { type: String, required: true },
+        strength: { type: Number, required: true },
+    },
+    { _id: false }
+);
+
 const predictionSchema = new mongoose.Schema(
     {
         text: { type: String, required: true, trim: true },
@@ -15,6 +23,7 @@ const predictionSchema = new mongoose.Schema(
         predictedLanguage: { type: String, required: true },
         confidence: { type: Number, required: true },
         topProbabilities: [probabilitySchema],
+        clueWords: { type: [clueWordSchema], default: [] },
     },
     { timestamps: true }
 );

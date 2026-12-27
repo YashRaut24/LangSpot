@@ -19,6 +19,7 @@ const predict = async (req, res, next) => {
             predictedLanguage: mlResult.language,
             confidence: mlResult.confidence,
             topProbabilities: mlResult.probabilities,
+            clueWords: mlResult.clue_words || [],
         });
 
         res.status(201).json(saved);

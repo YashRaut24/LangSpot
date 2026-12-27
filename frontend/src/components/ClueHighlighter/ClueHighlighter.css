@@ -1,0 +1,133 @@
+.clue-section {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1.5px dashed var(--border);
+}
+
+.clue-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.clue-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.clue-hint {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.clue-text-box {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  font-size: 0.94rem;
+  line-height: 1.85;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+.clue-word {
+  position: relative;
+  display: inline;
+  padding: 2px 5px;
+  border-radius: 6px;
+  color: var(--ink);
+  font-weight: 600;
+  cursor: help;
+  outline: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.clue-low {
+  background: var(--surface-tint);
+  border-bottom: 2px solid var(--border);
+}
+
+.clue-mid {
+  background: var(--accent-soft);
+  border-bottom: 2px solid var(--accent);
+}
+
+.clue-high {
+  background: var(--accent);
+  color: #fffdf8;
+  border-bottom: 2px solid var(--ink);
+}
+
+.clue-word::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%) translateY(4px);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  z-index: 30;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.clue-word:hover::after,
+.clue-word:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+.clue-legend {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+
+.swatch-low {
+  background: var(--surface-tint);
+}
+
+.swatch-mid {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.swatch-high {
+  background: var(--accent);
+  border-color: var(--ink);
+}

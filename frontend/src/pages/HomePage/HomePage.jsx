@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { predictLanguage, predictMixedLanguage } from "../../services/api";
 import TextInputCard from "../../components/TextInputCard/TextInputCard";
 import ResultCard from "../../components/ResultCard/ResultCard";
@@ -23,52 +23,129 @@ function HomePage() {
   const [text, setText] = useState("");
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [mixedWarning, setMixedWarning] = useState(null);
-  const [mode, setMode] = useState("single"); // "single" | "mixed";
+  const [mode, setMode] = useState("single"); // "single" | "mixed"
+  const [liveMode, setLiveMode] = useState(false);
+  const [liveChecking, setLiveChecking] = useState(false);
 
-  const handleDetect = async (overrideMode) => {
-    const activeMode = overrideMode || mode;
+  const requestIdRef = useRef(0);
+  const skipNextLiveRef = useRef(false);
+
+  const runDetection = async (inputText, activeMode, { save = true, isLive = false } = {}) => {
+    const reqId = ++requestIdRef.current;
+
+    if (isLive) {
+      setLiveChecking(true);
+    } else {
+      setLoading(true);
+      setResult(null);
+    }
+
     setError("");
     setMixedWarning(null);
-    setResult(null);
-    setLoading(true);
 
     try {
       const data =
         activeMode === "mixed"
-          ? await predictMixedLanguage(text)
-          : await predictLanguage(text);
+          ? await predictMixedLanguage(inputText)
+          : await predictLanguage(inputText, save);
+
+      // Ignore outdated responses from earlier keystrokes
+      if (reqId !== requestIdRef.current) return;
       setResult(data);
     } catch (err) {
+      if (reqId !== requestIdRef.current) return;
+
       if (err.response?.data?.code === "MIXED_LANGUAGE") {
+        setResult(null);
         setMixedWarning({
           message: err.response.data.message,
           languages: err.response.data.languages || [],
         });
       } else {
+        setResult(null);
         setError(
           err.response?.data?.message ||
             "Something went wrong while checking your text. Please try again in a moment."
         );
       }
     } finally {
-      setLoading(false);
+      if (reqId === requestIdRef.current) {
+        setLoading(false);
+        setLiveChecking(false);
+      }
+    }
+  };
+
+  // Debounced live detection (~400 ms pause after typing)
+  useEffect(() => {
+    if (!liveMode) return;
+
+    if (skipNextLiveRef.current) {
+      skipNextLiveRef.current = false;
+      return;
+    }
+
+    const trimmed = text.trim();
+    if (trimmed.length < 3) {
+      requestIdRef.current += 1;
+      setLiveChecking(false);
+      setResult(null);
+      setError("");
+      setMixedWarning(null);
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      runDetection(trimmed, mode, { save: false, isLive: true });
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [text, mode, liveMode]);
+
+  const handleDetect = (overrideMode) => {
+    const activeMode = overrideMode || mode;
+    if (!text.trim()) return;
+    runDetection(text.trim(), activeMode, { save: true, isLive: false });
+  };
+
+  const handleSaveLive = async () => {
+    if (!text.trim() || saving) return;
+    setSaving(true);
+    try {
+      const saved = await predictLanguage(text.trim(), true);
+      setResult(saved);
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Could not save this check right now. Please try again."
+      );
+    } finally {
+      setSaving(false);
     }
   };
 
   const handleSwitchToMixed = () => {
+    skipNextLiveRef.current = liveMode;
     setMode("mixed");
     setMixedWarning(null);
     setError("");
     handleDetect("mixed");
   };
 
+  const handleToggleLive = () => {
+    setLiveMode((prev) => !prev);
+  };
+
   const handleClear = () => {
+    requestIdRef.current += 1;
     setText("");
     setResult(null);
     setError("");
     setMixedWarning(null);
+    setLiveChecking(false);
   };
 
   return (
@@ -89,14 +166,26 @@ function HomePage() {
             <button
               type="button"
               className={mode === "single" ? "mode-btn active" : "mode-btn"}
-              onClick={() => { setMode("single"); setResult(null); setError(""); setMixedWarning(null); }}
+              onClick={() => {
+                requestIdRef.current += 1;
+                setMode("single");
+                setResult(null);
+                setError("");
+                setMixedWarning(null);
+              }}
             >
               Single text
             </button>
             <button
               type="button"
               className={mode === "mixed" ? "mode-btn active" : "mode-btn"}
-              onClick={() => { setMode("mixed"); setResult(null); setError(""); setMixedWarning(null); }}
+              onClick={() => {
+                requestIdRef.current += 1;
+                setMode("mixed");
+                setResult(null);
+                setError("");
+                setMixedWarning(null);
+              }}
             >
               Mixed paragraph
             </button>
@@ -107,6 +196,9 @@ function HomePage() {
             onDetect={handleDetect}
             onClear={handleClear}
             loading={loading}
+            liveMode={liveMode}
+            onToggleLive={handleToggleLive}
+            liveChecking={liveChecking}
           />
         </div>
 
@@ -144,7 +236,15 @@ function HomePage() {
           )}
 
           {!loading && !mixedWarning && !error && result && (
-            mode === "mixed" ? <MixedResult result={result} /> : <ResultCard result={result} />
+            mode === "mixed" ? (
+              <MixedResult result={result} />
+            ) : (
+              <ResultCard
+                result={result}
+                onSave={handleSaveLive}
+                saving={saving}
+              />
+            )
           )}
 
           {!loading && !mixedWarning && !error && !result && (

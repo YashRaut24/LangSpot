@@ -18,23 +18,30 @@ const SUPPORTED_LANGUAGES = [
 // POST /api/predict
 const predict = async (req, res, next) => {
     try {
-        const { text } = req.body;
+        const { text, save = true } = req.body;
 
         if (!text || typeof text !== "string" || !text.trim()) {
             return res.status(400).json({ message: "Please enter some text." });
         }
 
-        const mlResult = await detectLanguage(text.trim());
+        const trimmedText = text.trim();
+        const mlResult = await detectLanguage(trimmedText);
 
-        const saved = await Prediction.create({
-            text: text.trim(),
+        const payload = {
+            text: trimmedText,
             cleanedText: mlResult.cleaned_text,
             predictedLanguage: mlResult.language,
             confidence: mlResult.confidence,
             topProbabilities: mlResult.probabilities,
             clueWords: mlResult.clue_words || [],
-        });
+        };
 
+        // Live "Spot as you type" preview skips MongoDB so History stays clean
+        if (!save) {
+            return res.json(payload);
+        }
+
+        const saved = await Prediction.create(payload);
         res.status(201).json(saved);
     } catch (error) {
         next(error);

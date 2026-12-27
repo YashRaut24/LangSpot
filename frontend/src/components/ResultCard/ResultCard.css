@@ -72,6 +72,45 @@
   padding-top: 18px;
 }
 
+.save-preview-bar {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1.5px dashed var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.save-preview-note {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.save-history-btn {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--sage-soft);
+  color: var(--sage);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.1s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.save-history-btn:hover:not(:disabled) {
+  background: var(--sage);
+  color: #fffdf8;
+}
+
+.save-history-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .cleaned-summary {
   cursor: pointer;
   font-size: 0.85rem;

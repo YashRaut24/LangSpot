@@ -1,9 +1,11 @@
 import ClueHighlighter from "../ClueHighlighter/ClueHighlighter";
 import ProbabilityBars from "../ProbabilityBars/ProbabilityBars";
-import "./ResultCard.css";
 import FeedbackBar from "../FeedbackBar/FeedbackBar";
+import "./ResultCard.css";
 
-function ResultCard({ result }) {
+function ResultCard({ result, onSave, saving }) {
+  const isSaved = Boolean(result._id);
+
   return (
     <section className="result-card">
       <div className="result-header">
@@ -25,13 +27,28 @@ function ResultCard({ result }) {
       />
 
       <ProbabilityBars probabilities={result.topProbabilities} />
-      
-      <FeedbackBar
-        key={result._id}
-        predictionId={result._id}
-        predictedLanguage={result.predictedLanguage}
-        initialFeedback={result.isCorrect}
-      />
+
+      {isSaved ? (
+        <FeedbackBar
+          key={result._id}
+          predictionId={result._id}
+          predictedLanguage={result.predictedLanguage}
+          initialFeedback={result.isCorrect}
+        />
+      ) : (
+        <div className="save-preview-bar">
+          <span className="save-preview-note">Live preview — not saved yet</span>
+          <button
+            type="button"
+            className="save-history-btn"
+            onClick={onSave}
+            disabled={saving}
+          >
+            {saving ? "Saving..." : "Save to history"}
+          </button>
+        </div>
+      )}
+
       <details className="cleaned-details">
         <summary className="cleaned-summary">View text used for detection</summary>
         <p className="cleaned-text">{result.cleanedText}</p>

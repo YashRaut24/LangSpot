@@ -7,8 +7,8 @@ const api = axios.create({
     },
 });
 
-export const predictLanguage = async (text) => {
-    const { data } = await api.post("/predict", { text });
+export const predictLanguage = async (text, save = true) => {
+    const { data } = await api.post("/predict", { text, save });
     return data;
 };
 

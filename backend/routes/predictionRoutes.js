@@ -1,5 +1,5 @@
 const express = require("express");
-const {predict,getHistory,deletePrediction,clearHistory,getStats,} = require("../controllers/predictionController");
+const  {predict, predictMixed,getHistory ,deletePrediction ,clearHistory ,getStats ,} = require("../controllers/predictionController");
 
 const router = express.Router();
 
@@ -8,5 +8,6 @@ router.get("/history", getHistory);
 router.delete("/history/:id", deletePrediction);
 router.delete("/history", clearHistory);
 router.get("/stats", getStats);
+router.post("/predict-mixed", predictMixed);
 
 module.exports = router;

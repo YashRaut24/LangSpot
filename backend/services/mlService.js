@@ -24,4 +24,25 @@ const detectLanguage = async (text) => {
     }
 };
 
-module.exports = { detectLanguage };
+const detectMixedLanguage = async (text) => {
+    try {
+        const response = await axios.post(
+            `${process.env.ML_API_URL}/predict-mixed`,
+            { text },
+            { timeout: 10000 }
+        );
+        return response.data;
+    } catch (error) {
+        if (error.response) {
+            const err = new Error(error.response.data?.detail || "Unable to analyze text");
+            err.statusCode = error.response.status;
+            throw err;
+        }
+
+        const err = new Error("Language detection is temporarily unavailable.");
+        err.statusCode = 503;
+        throw err;
+    }
+};
+
+module.exports = { detectLanguage, detectMixedLanguage };

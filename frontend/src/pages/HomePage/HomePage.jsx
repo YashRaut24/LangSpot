@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { predictLanguage } from "../../services/api";
+import { predictLanguage, predictMixedLanguage } from "../../services/api";
 import TextInputCard from "../../components/TextInputCard/TextInputCard";
 import ResultCard from "../../components/ResultCard/ResultCard";
 import Loader from "../../components/Loader/Loader";
+import MixedResult from "../../components/MixedResult/MixedResult";
 import "./HomePage.css";
 
 const SUPPORTED_LANGUAGES = [
@@ -23,6 +24,7 @@ function HomePage() {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [mode, setMode] = useState("single"); // "single" | "mixed";
 
   const handleDetect = async () => {
     setError("");
@@ -30,7 +32,10 @@ function HomePage() {
     setLoading(true);
 
     try {
-      const data = await predictLanguage(text);
+      const data =
+        mode === "mixed"
+          ? await predictMixedLanguage(text)
+          : await predictLanguage(text);
       setResult(data);
     } catch (err) {
       setError(
@@ -62,6 +67,22 @@ function HomePage() {
 
       <div className="studio-grid">
         <div className="studio-left">
+          <div className="mode-toggle">
+            <button
+              type="button"
+              className={mode === "single" ? "mode-btn active" : "mode-btn"}
+              onClick={() => { setMode("single"); setResult(null); setError(""); }}
+            >
+              Single text
+            </button>
+            <button
+              type="button"
+              className={mode === "mixed" ? "mode-btn active" : "mode-btn"}
+              onClick={() => { setMode("mixed"); setResult(null); setError(""); }}
+            >
+              Mixed paragraph
+            </button>
+          </div>
           <TextInputCard
             text={text}
             setText={setText}
@@ -81,7 +102,9 @@ function HomePage() {
             </div>
           )}
 
-          {!loading && !error && result && <ResultCard result={result} />}
+          {!loading && !error && result && (
+            mode === "mixed" ? <MixedResult result={result} /> : <ResultCard result={result} />
+          )}
 
           {!loading && !error && !result && (
             <div className="idle-card">

@@ -31,6 +31,11 @@ const SAMPLES = [
     label: "Turkish",
     text: "Bugün hava çok güzel, parkta yürüyüş yapmak istiyorum.",
   },
+  {
+    code: "MX",
+    label: "Mixed",
+    text: "Hello my friends, it is great to see you today.\nHola a todos, estoy muy feliz de estar aqui.\nBonjour, comment allez-vous aujourd'hui ?",
+  }
 ];
 
 function SamplePrompts({ onSelect }) {

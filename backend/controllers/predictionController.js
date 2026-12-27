@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 const Prediction = require("../models/Prediction");
-const { detectLanguage } = require("../services/mlService");
+const { detectLanguage,detectMixedLanguage } = require("../services/mlService");
 
 // POST /api/predict
 const predict = async (req, res, next) => {
@@ -110,10 +110,27 @@ const getStats = async (req, res, next) => {
     }
 };
 
+// POST /api/predict-mixed
+const predictMixed = async (req, res, next) => {
+    try {
+        const { text } = req.body;
+
+        if (!text || typeof text !== "string" || !text.trim()) {
+            return res.status(400).json({ message: "Please enter some text." });
+        }
+
+        const result = await detectMixedLanguage(text.trim());
+        res.json(result);
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     predict,
     getHistory,
     deletePrediction,
     clearHistory,
     getStats,
+    predictMixed
 };

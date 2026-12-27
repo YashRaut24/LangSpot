@@ -32,4 +32,9 @@ export const fetchStats = async () => {
     return data;
 };
 
+export const predictMixedLanguage = async (text) => {
+    const { data } = await api.post("/predict-mixed", { text });
+    return data;
+};
+
 export default api;

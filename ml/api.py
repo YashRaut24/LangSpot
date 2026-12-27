@@ -1,6 +1,6 @@
 from pathlib import Path
 from pickle import load
-
+import re
 import numpy as np
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
@@ -102,4 +102,90 @@ def predict_language(payload: TextRequest):
         "cleaned_text": cleaned,
         "probabilities": scored[:],
         "clue_words": clue_words,
+    }
+
+def split_into_segments(text: str):
+    # Split on line breaks (great for lyrics) OR sentence endings (. ! ?)
+    raw_lines = [line.strip() for line in text.splitlines() if line.strip()]
+    segments = []
+
+    for line in raw_lines:
+        parts = re.split(r'(?<=[.!?])\s+', line)
+        for part in parts:
+            part = part.strip()
+            if part:
+                segments.append(part)
+
+    return segments
+
+
+@app.post("/predict-mixed")
+def predict_mixed(payload: TextRequest):
+    raw_segments = split_into_segments(payload.text)
+
+    if not raw_segments:
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter some sentences to check.",
+        )
+
+    results = []
+    word_totals = {}
+    segment_totals = {}
+    total_words = 0
+
+    for seg in raw_segments:
+        cleaned = clean_function(seg)
+        if not cleaned:
+            continue
+
+        word_count = len(cleaned.split())
+        vector = cv.transform([cleaned])
+        probs = model.predict_proba(vector)[0]
+
+        top_idx = int(np.argmax(probs))
+        raw_lang = model.classes_[top_idx]
+        language = LABEL_FIX.get(raw_lang, raw_lang)
+        confidence = round(float(probs[top_idx]) * 100, 1)
+
+        results.append(
+            {
+                "text": seg,
+                "language": language,
+                "confidence": confidence,
+                "word_count": word_count,
+            }
+        )
+
+        word_totals[language] = word_totals.get(language, 0) + word_count
+        segment_totals[language] = segment_totals.get(language, 0) + 1
+        total_words += word_count
+
+    if not results:
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter words we can read — links and numbers alone can't be checked.",
+        )
+
+    # Weight percentages by word count (more accurate than counting sentences equally)
+    breakdown = [
+        {
+            "language": lang,
+            "percentage": round((words / total_words) * 100, 1),
+            "words": words,
+            "segments": segment_totals[lang],
+        }
+        for lang, words in word_totals.items()
+    ]
+    breakdown.sort(key=lambda item: item["percentage"], reverse=True)
+
+    summary = " · ".join(
+        f"{round(item['percentage'])}% {item['language']}" for item in breakdown
+    )
+
+    return {
+        "segments": results,
+        "breakdown": breakdown,
+        "is_mixed": len(breakdown) > 1,
+        "summary": summary,
     }

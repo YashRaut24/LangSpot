@@ -13,6 +13,12 @@ const detectLanguage = async (text) => {
         if (error.response) {
             const err = new Error(error.response.data?.detail || "ML service error");
             err.statusCode = error.response.status;
+            if (error.response.data?.code) {
+                err.code = error.response.data.code;
+            }
+            if (error.response.data?.languages) {
+                err.languages = error.response.data.languages;
+            }
             throw err;
         }
 

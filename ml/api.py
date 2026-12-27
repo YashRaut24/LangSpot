@@ -3,6 +3,7 @@ from pickle import load
 import re
 import numpy as np
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from preprocess import clean_function
@@ -70,6 +71,71 @@ def health_check():
     return {"status": "ok", "service": "LangSpot ML API"}
 
 
+def detect_multiple_languages(text: str):
+    """Return a sorted list of distinct languages if the text appears mixed."""
+    raw_segments = split_into_segments(text)
+    found_langs = set()
+
+    # Check 1: Multiple sentences / lines
+    if len(raw_segments) >= 2:
+        for seg in raw_segments:
+            seg_clean = clean_function(seg)
+            if not seg_clean or len(seg_clean.split()) < 2:
+                continue
+
+            vec = cv.transform([seg_clean])
+            probs = model.predict_proba(vec)[0]
+            top_idx = int(np.argmax(probs))
+            confidence = float(probs[top_idx]) * 100
+
+            if confidence >= 60.0:
+                lang = LABEL_FIX.get(model.classes_[top_idx], model.classes_[top_idx])
+                found_langs.add(lang)
+
+        if len(found_langs) >= 2:
+            return sorted(found_langs)
+
+    # Check 2: Single unpunctuated line with strong clues from 2+ languages
+    cleaned = clean_function(text)
+    tokens = analyzer(cleaned)
+    if len(raw_segments) == 1 and len(tokens) >= 6:
+        strong_counts = {}
+        max_prob_by_lang = {}
+        seen = set()
+
+        for token in tokens:
+            if token in seen:
+                continue
+            seen.add(token)
+
+            feat_idx = cv.vocabulary_.get(token)
+            if feat_idx is None:
+                continue
+
+            log_probs = model.feature_log_prob_[:, feat_idx]
+            shifted = log_probs - np.max(log_probs)
+            exp_probs = np.exp(shifted)
+            word_probs = exp_probs / np.sum(exp_probs)
+
+            top_idx = int(np.argmax(word_probs))
+            prob = float(word_probs[top_idx])
+            if prob >= 0.50:
+                lang = LABEL_FIX.get(model.classes_[top_idx], model.classes_[top_idx])
+                strong_counts[lang] = strong_counts.get(lang, 0) + 1
+                max_prob_by_lang[lang] = max(max_prob_by_lang.get(lang, 0.0), prob)
+
+        # Require 2+ matching words AND at least 1 high-certainty signature word
+        strong_langs = sorted(
+            lang
+            for lang, count in strong_counts.items()
+            if count >= 2 and max_prob_by_lang.get(lang, 0.0) >= 0.70
+        )
+        if len(strong_langs) >= 2:
+            return strong_langs
+
+    return []
+
+
 @app.post("/predict")
 def predict_language(payload: TextRequest):
     cleaned = clean_function(payload.text)
@@ -78,6 +144,18 @@ def predict_language(payload: TextRequest):
         raise HTTPException(
             status_code=400,
             detail="Please enter valid text (numbers, links, and HTML tags alone cannot be detected).",
+        )
+
+    mixed_langs = detect_multiple_languages(payload.text)
+    if mixed_langs:
+        lang_list = ", ".join(mixed_langs)
+        return JSONResponse(
+            status_code=400,
+            content={
+                "code": "MIXED_LANGUAGE",
+                "languages": mixed_langs,
+                "detail": f"Looks like this text contains multiple languages ({lang_list}). Please switch to Mixed paragraph mode to check each language separately.",
+            },
         )
 
     vector = cv.transform([cleaned])

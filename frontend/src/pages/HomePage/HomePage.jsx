@@ -24,33 +24,51 @@ function HomePage() {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [mixedWarning, setMixedWarning] = useState(null);
   const [mode, setMode] = useState("single"); // "single" | "mixed";
 
-  const handleDetect = async () => {
+  const handleDetect = async (overrideMode) => {
+    const activeMode = overrideMode || mode;
     setError("");
+    setMixedWarning(null);
     setResult(null);
     setLoading(true);
 
     try {
       const data =
-        mode === "mixed"
+        activeMode === "mixed"
           ? await predictMixedLanguage(text)
           : await predictLanguage(text);
       setResult(data);
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "Something went wrong while checking your text. Please try again in a moment."
-      );
+      if (err.response?.data?.code === "MIXED_LANGUAGE") {
+        setMixedWarning({
+          message: err.response.data.message,
+          languages: err.response.data.languages || [],
+        });
+      } else {
+        setError(
+          err.response?.data?.message ||
+            "Something went wrong while checking your text. Please try again in a moment."
+        );
+      }
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSwitchToMixed = () => {
+    setMode("mixed");
+    setMixedWarning(null);
+    setError("");
+    handleDetect("mixed");
   };
 
   const handleClear = () => {
     setText("");
     setResult(null);
     setError("");
+    setMixedWarning(null);
   };
 
   return (
@@ -71,14 +89,14 @@ function HomePage() {
             <button
               type="button"
               className={mode === "single" ? "mode-btn active" : "mode-btn"}
-              onClick={() => { setMode("single"); setResult(null); setError(""); }}
+              onClick={() => { setMode("single"); setResult(null); setError(""); setMixedWarning(null); }}
             >
               Single text
             </button>
             <button
               type="button"
               className={mode === "mixed" ? "mode-btn active" : "mode-btn"}
-              onClick={() => { setMode("mixed"); setResult(null); setError(""); }}
+              onClick={() => { setMode("mixed"); setResult(null); setError(""); setMixedWarning(null); }}
             >
               Mixed paragraph
             </button>
@@ -95,18 +113,41 @@ function HomePage() {
         <div className="studio-right">
           {loading && <Loader />}
 
-          {!loading && error && (
+          {!loading && mixedWarning && (
+            <div className="mixed-warning-card">
+              <p className="mixed-warning-title">Multiple languages spotted</p>
+              <p className="mixed-warning-message">{mixedWarning.message}</p>
+              {mixedWarning.languages.length > 0 && (
+                <div className="mixed-warning-langs">
+                  {mixedWarning.languages.map((lang) => (
+                    <span key={lang} className="mixed-warning-pill">
+                      {lang}
+                    </span>
+                  ))}
+                </div>
+              )}
+              <button
+                type="button"
+                className="mixed-switch-btn"
+                onClick={handleSwitchToMixed}
+              >
+                Switch to Mixed paragraph →
+              </button>
+            </div>
+          )}
+
+          {!loading && !mixedWarning && error && (
             <div className="error-card">
               <p className="error-title">Couldn&apos;t read that text</p>
               <p className="error-message">{error}</p>
             </div>
           )}
 
-          {!loading && !error && result && (
+          {!loading && !mixedWarning && !error && result && (
             mode === "mixed" ? <MixedResult result={result} /> : <ResultCard result={result} />
           )}
 
-          {!loading && !error && !result && (
+          {!loading && !mixedWarning && !error && !result && (
             <div className="idle-card">
               <div className="idle-stamp">?</div>
               <h2 className="idle-title">Your result appears here</h2>

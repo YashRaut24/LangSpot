@@ -2,6 +2,19 @@ const mongoose = require("mongoose");
 const Prediction = require("../models/Prediction");
 const { detectLanguage,detectMixedLanguage } = require("../services/mlService");
 
+const SUPPORTED_LANGUAGES = [
+    "English",
+    "French",
+    "Spanish",
+    "Portuguese",
+    "Italian",
+    "Swedish",
+    "Dutch",
+    "Turkish",
+    "German",
+    "Danish",
+];
+
 // POST /api/predict
 const predict = async (req, res, next) => {
     try {
@@ -84,7 +97,14 @@ const clearHistory = async (req, res, next) => {
 // GET /api/stats
 const getStats = async (req, res, next) => {
     try {
-        const [totalDetections, breakdown, avgResult] = await Promise.all([
+        const [
+            totalDetections,
+            breakdown,
+            avgResult,
+            totalRated,
+            totalCorrect,
+            totalCorrections,
+        ] = await Promise.all([
             Prediction.countDocuments(),
             Prediction.aggregate([
                 { $group: { _id: "$predictedLanguage", count: { $sum: 1 } } },
@@ -94,8 +114,13 @@ const getStats = async (req, res, next) => {
             Prediction.aggregate([
                 { $group: { _id: null, avgConfidence: { $avg: "$confidence" } } },
             ]),
+            Prediction.countDocuments({ isCorrect: { $ne: null } }),
+            Prediction.countDocuments({ isCorrect: true }),
+            Prediction.countDocuments({ isCorrect: false, correctedLanguage: { $ne: null } }),
         ]);
 
+        const communityAccuracy =
+            totalRated > 0 ? Number(((totalCorrect / totalRated) * 100).toFixed(1)) : null;
         const averageConfidence =
             avgResult.length > 0 ? Number(avgResult[0].avgConfidence.toFixed(2)) : 0;
 
@@ -104,6 +129,9 @@ const getStats = async (req, res, next) => {
             mostDetectedLanguage: breakdown[0]?.language || null,
             averageConfidence,
             languageBreakdown: breakdown,
+            totalRated,
+            totalCorrections,
+            communityAccuracy,
         });
     } catch (error) {
         next(error);
@@ -126,11 +154,81 @@ const predictMixed = async (req, res, next) => {
     }
 };
 
+// PATCH /api/history/:id/feedback
+const submitFeedback = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const { isCorrect, correctedLanguage } = req.body;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ message: "Invalid check ID." });
+        }
+
+        if (typeof isCorrect !== "boolean") {
+            return res.status(400).json({ message: "Please choose Yes or Wrong language." });
+        }
+
+        if (!isCorrect && !SUPPORTED_LANGUAGES.includes(correctedLanguage)) {
+            return res.status(400).json({ message: "Please select a valid language." });
+        }
+
+        const updated = await Prediction.findByIdAndUpdate(
+            id,
+            {
+                isCorrect,
+                correctedLanguage: isCorrect ? null : correctedLanguage,
+                feedbackAt: new Date(),
+            },
+            { new: true }
+        );
+
+        if (!updated) {
+            return res.status(404).json({ message: "Check not found." });
+        }
+
+        res.json(updated);
+    } catch (error) {
+        next(error);
+    }
+};
+
+// GET /api/feedback/export
+const exportFeedbackCsv = async (req, res, next) => {
+    try {
+        const corrections = await Prediction.find({
+            isCorrect: false,
+            correctedLanguage: { $ne: null },
+        })
+            .select("text correctedLanguage -_id")
+            .sort({ feedbackAt: -1 });
+
+        const escapeCsv = (value) =>
+            `"${String(value).replace(/"/g, '""').replace(/\r?\n/g, " ")}"`;
+
+        const lines = ["Text,Language"];
+        for (const row of corrections) {
+            lines.push(`${escapeCsv(row.text)},${escapeCsv(row.correctedLanguage)}`);
+        }
+
+        res.setHeader("Content-Type", "text/csv; charset=utf-8");
+        res.setHeader(
+            "Content-Disposition",
+            'attachment; filename="langspot_corrections.csv"'
+        );
+        res.send(lines.join("\n"));
+    } catch (error) {
+        next(error);
+    }
+};
+
+
 module.exports = {
     predict,
     getHistory,
     deletePrediction,
     clearHistory,
     getStats,
-    predictMixed
+    predictMixed,
+    submitFeedback,
+    exportFeedbackCsv,
 };

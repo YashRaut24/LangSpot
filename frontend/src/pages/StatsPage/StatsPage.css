@@ -99,6 +99,38 @@
   background: var(--accent);
 }
 
+.export-row {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1.5px dashed var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.export-note {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.export-btn {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--surface-tint);
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.export-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
 @media (max-width: 860px) {
   .stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

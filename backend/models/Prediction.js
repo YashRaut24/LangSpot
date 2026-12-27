@@ -24,6 +24,9 @@ const predictionSchema = new mongoose.Schema(
         confidence: { type: Number, required: true },
         topProbabilities: [probabilitySchema],
         clueWords: { type: [clueWordSchema], default: [] },
+        isCorrect: { type: Boolean, default: null },
+        correctedLanguage: { type: String, default: null },
+        feedbackAt: { type: Date, default: null },
     },
     { timestamps: true }
 );

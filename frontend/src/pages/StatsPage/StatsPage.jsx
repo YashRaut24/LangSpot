@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { fetchStats } from "../../services/api";
+import { fetchStats, getFeedbackExportUrl } from "../../services/api";
 import StatCard from "../../components/StatCard/StatCard";
 import Loader from "../../components/Loader/Loader";
 import "./StatsPage.css";
@@ -62,7 +62,15 @@ function StatsPage() {
           value={`${stats?.averageConfidence ?? 0}%`}
           accent="sage"
         />
-        <StatCard label="Languages Ready" value="10" accent="tint" />
+        <StatCard
+          label="Community Accuracy"
+          value={
+            stats?.communityAccuracy !== null && stats?.communityAccuracy !== undefined
+              ? `${stats.communityAccuracy}%`
+              : "—"
+          }
+          accent="tint"
+        />
       </div>
 
       <section className="breakdown-card">
@@ -98,6 +106,18 @@ function StatsPage() {
                 </div>
               );
             })}
+          </div>
+        )}
+
+        {stats?.totalCorrections > 0 && (
+          <div className="export-row">
+            <span className="export-note">
+              {stats.totalCorrections}{" "}
+              {stats.totalCorrections === 1 ? "correction" : "corrections"} saved
+            </span>
+            <a href={getFeedbackExportUrl()} className="export-btn" download>
+              Export Corrections
+            </a>
           </div>
         )}
       </section>

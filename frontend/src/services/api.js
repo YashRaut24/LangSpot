@@ -37,4 +37,17 @@ export const predictMixedLanguage = async (text) => {
     return data;
 };
 
+export const sendFeedback = async (id, isCorrect, correctedLanguage = null) => {
+    const { data } = await api.patch(`/history/${id}/feedback`, {
+        isCorrect,
+        correctedLanguage,
+    });
+    return data;
+};
+
+export const getFeedbackExportUrl = () => {
+    const base = import.meta.env.VITE_API_URL || "http://127.0.0.1:5000/api";
+    return `${base}/feedback/export`;
+};
+
 export default api;

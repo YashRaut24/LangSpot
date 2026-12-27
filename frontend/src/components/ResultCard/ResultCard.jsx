@@ -1,6 +1,7 @@
 import ClueHighlighter from "../ClueHighlighter/ClueHighlighter";
 import ProbabilityBars from "../ProbabilityBars/ProbabilityBars";
 import "./ResultCard.css";
+import FeedbackBar from "../FeedbackBar/FeedbackBar";
 
 function ResultCard({ result }) {
   return (
@@ -24,7 +25,13 @@ function ResultCard({ result }) {
       />
 
       <ProbabilityBars probabilities={result.topProbabilities} />
-
+      
+      <FeedbackBar
+        key={result._id}
+        predictionId={result._id}
+        predictedLanguage={result.predictedLanguage}
+        initialFeedback={result.isCorrect}
+      />
       <details className="cleaned-details">
         <summary className="cleaned-summary">View text used for detection</summary>
         <p className="cleaned-text">{result.cleanedText}</p>

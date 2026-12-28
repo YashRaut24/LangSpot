@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 const Prediction = require("../models/Prediction");
-const { detectLanguage,detectMixedLanguage } = require("../services/mlService");
+const { detectLanguage, detectMixedLanguage, detectBatchLanguages } = require("../services/mlService");
 
 const SUPPORTED_LANGUAGES = [
     "English",
@@ -228,6 +228,30 @@ const exportFeedbackCsv = async (req, res, next) => {
     }
 };
 
+// POST /api/predict-batch
+const predictBatch = async (req, res, next) => {
+    try {
+        const { lines } = req.body;
+
+        if (!Array.isArray(lines) || lines.length === 0) {
+            return res.status(400).json({ message: "Please paste at least one line." });
+        }
+
+        const cleanedLines = lines
+            .filter((line) => typeof line === "string")
+            .map((line) => line.trim())
+            .filter(Boolean);
+
+        if (cleanedLines.length === 0) {
+            return res.status(400).json({ message: "Please paste at least one line." });
+        }
+
+        const result = await detectBatchLanguages(cleanedLines);
+        res.json(result);
+    } catch (error) {
+        next(error);
+    }
+};
 
 module.exports = {
     predict,
@@ -238,4 +262,5 @@ module.exports = {
     predictMixed,
     submitFeedback,
     exportFeedbackCsv,
+    predictBatch
 };

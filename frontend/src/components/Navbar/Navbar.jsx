@@ -34,6 +34,12 @@ function Navbar({ theme, onToggleTheme }) {
               Stats
             </NavLink>
             <NavLink
+              to="/batch"
+              className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
+            >
+              Batch
+            </NavLink>
+            <NavLink
               to="/about"
               className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
             >

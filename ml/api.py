@@ -267,3 +267,68 @@ def predict_mixed(payload: TextRequest):
         "is_mixed": len(breakdown) > 1,
         "summary": summary,
     }
+
+class BatchRequest(BaseModel):
+    lines: list[str]
+
+
+@app.post("/predict-batch")
+def predict_batch(payload: BatchRequest):
+    cleaned_lines = [line.strip() for line in payload.lines if line and line.strip()]
+
+    if not cleaned_lines:
+        raise HTTPException(
+            status_code=400,
+            detail="Please paste at least one line to check.",
+        )
+
+    if len(cleaned_lines) > 200:
+        raise HTTPException(
+            status_code=400,
+            detail="Please check up to 200 lines at a time.",
+        )
+
+    results = []
+    counts = {}
+
+    for idx, line in enumerate(cleaned_lines, start=1):
+        cleaned = clean_function(line)
+        if not cleaned:
+            results.append(
+                {
+                    "row": idx,
+                    "text": line,
+                    "language": "Unknown",
+                    "confidence": 0.0,
+                }
+            )
+            continue
+
+        vector = cv.transform([cleaned])
+        probs = model.predict_proba(vector)[0]
+        top_idx = int(np.argmax(probs))
+        raw_lang = model.classes_[top_idx]
+        language = LABEL_FIX.get(raw_lang, raw_lang)
+        confidence = round(float(probs[top_idx]) * 100, 1)
+
+        results.append(
+            {
+                "row": idx,
+                "text": line,
+                "language": language,
+                "confidence": confidence,
+            }
+        )
+        counts[language] = counts.get(language, 0) + 1
+
+    summary = [
+        {"language": lang, "count": count}
+        for lang, count in sorted(counts.items(), key=lambda x: x[1], reverse=True)
+    ]
+
+    return {
+        "total": len(results),
+        "results": results,
+        "summary": summary,
+    }
+

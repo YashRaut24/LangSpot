@@ -50,4 +50,9 @@ export const getFeedbackExportUrl = () => {
     return `${base}/feedback/export`;
 };
 
+export const predictBatchLanguages = async (lines) => {
+    const { data } = await api.post("/predict-batch", { lines });
+    return data;
+};
+
 export default api;

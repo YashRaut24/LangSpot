@@ -1,0 +1,286 @@
+.batch-header {
+    margin-bottom: 24px;
+}
+
+.batch-card {
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.batch-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.batch-label {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.batch-count {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.batch-textarea {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 0.96rem;
+    line-height: 1.65;
+    color: var(--ink);
+    background: var(--bg);
+    resize: vertical;
+    outline: none;
+}
+
+.batch-textarea::placeholder {
+    color: var(--placeholder-color);
+}
+
+.batch-textarea:focus {
+    border-color: var(--ink);
+    background: var(--surface);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.batch-actions {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.batch-actions-right {
+    display: flex;
+    gap: 10px;
+}
+
+.batch-btn-ghost {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1.5px dashed var(--border);
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.batch-btn-ghost:hover:not(:disabled) {
+    border-color: var(--ink);
+    color: var(--ink);
+    background: var(--surface-tint);
+}
+
+.batch-btn-primary,
+.batch-btn-secondary,
+.batch-export-btn {
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: 2px solid var(--ink);
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+}
+
+.batch-btn-primary {
+    background: var(--accent);
+    color: #fffdf8;
+    box-shadow: var(--shadow-btn);
+}
+
+.batch-btn-primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0px var(--shadow-color);
+}
+
+.batch-btn-secondary {
+    background: var(--surface);
+    color: var(--ink);
+}
+
+.batch-btn-secondary:hover:not(:disabled) {
+    background: var(--surface-tint);
+}
+
+.batch-btn-primary:disabled,
+.batch-btn-secondary:disabled,
+.batch-btn-ghost:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.batch-error {
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: var(--danger-soft);
+    border: 2px solid var(--danger);
+    color: var(--danger);
+    font-weight: 600;
+}
+
+.batch-results-card {
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+    padding: 24px;
+}
+
+.batch-results-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.batch-results-title {
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 10px;
+}
+
+.batch-summary-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.summary-pill {
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: var(--surface-tint);
+    border: 1.5px solid var(--border);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.batch-export-btn {
+    background: var(--sage-soft);
+    color: var(--sage);
+    box-shadow: var(--shadow-btn);
+}
+
+.batch-export-btn:hover {
+    background: var(--sage);
+    color: #fffdf8;
+}
+
+.batch-table-wrap {
+    overflow-x: auto;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+}
+
+.batch-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+}
+
+.batch-table th,
+.batch-table td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+.batch-table thead th {
+    background: var(--surface-tint);
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+}
+
+.batch-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.batch-table tbody tr:hover {
+    background: var(--bg);
+}
+
+.col-num {
+    width: 48px;
+    color: var(--ink-muted);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.col-text {
+    color: var(--ink);
+    word-break: break-word;
+}
+
+.col-lang {
+    width: 150px;
+    white-space: nowrap;
+}
+
+.col-match {
+    width: 96px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.unknown-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface-tint);
+    border: 1.5px solid var(--border);
+    color: var(--ink-muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+@media (max-width: 600px) {
+
+    .batch-card,
+    .batch-results-card {
+        padding: 18px;
+    }
+
+    .batch-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .batch-actions-right {
+        flex-direction: column-reverse;
+    }
+
+    .batch-btn-primary,
+    .batch-btn-secondary,
+    .batch-export-btn {
+        width: 100%;
+    }
+}

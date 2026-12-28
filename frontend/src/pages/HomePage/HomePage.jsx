@@ -4,6 +4,7 @@ import TextInputCard from "../../components/TextInputCard/TextInputCard";
 import ResultCard from "../../components/ResultCard/ResultCard";
 import Loader from "../../components/Loader/Loader";
 import MixedResult from "../../components/MixedResult/MixedResult";
+import FileDropZone from "../../components/FileDropZone/FileDropZone";
 import "./HomePage.css";
 
 const SUPPORTED_LANGUAGES = [
@@ -29,6 +30,7 @@ function HomePage() {
   const [mode, setMode] = useState("single"); // "single" | "mixed"
   const [liveMode, setLiveMode] = useState(false);
   const [liveChecking, setLiveChecking] = useState(false);
+  const [loadedFile, setLoadedFile] = useState(null);
 
   const requestIdRef = useRef(0);
   const skipNextLiveRef = useRef(false);
@@ -81,7 +83,7 @@ function HomePage() {
 
   // Debounced live detection (~400 ms pause after typing)
   useEffect(() => {
-    if (!liveMode) return;
+    if (!liveMode || mode === "file") return;
 
     if (skipNextLiveRef.current) {
       skipNextLiveRef.current = false;
@@ -146,6 +148,21 @@ function HomePage() {
     setError("");
     setMixedWarning(null);
     setLiveChecking(false);
+    setLoadedFile(null);
+  };
+
+  const handleFileLoaded = (parsed) => {
+    setLoadedFile(parsed);
+    setText(parsed.text);
+    runDetection(parsed.text, "mixed", { save: false, isLive: false });
+  };
+
+  const handleRemoveFile = () => {
+    requestIdRef.current += 1;
+    setLoadedFile(null);
+    setText("");
+    setResult(null);
+    setError("");
   };
 
   return (
@@ -172,6 +189,7 @@ function HomePage() {
                 setResult(null);
                 setError("");
                 setMixedWarning(null);
+                setLoadedFile(null);
               }}
             >
               Single text
@@ -185,21 +203,44 @@ function HomePage() {
                 setResult(null);
                 setError("");
                 setMixedWarning(null);
+                setLoadedFile(null);
               }}
             >
               Mixed paragraph
             </button>
+            <button
+              type="button"
+              className={mode === "file" ? "mode-btn active" : "mode-btn"}
+              onClick={() => {
+                requestIdRef.current += 1;
+                setMode("file");
+                setResult(null);
+                setError("");
+                setMixedWarning(null);
+              }}
+            >
+              Upload file
+            </button>
           </div>
-          <TextInputCard
-            text={text}
-            setText={setText}
-            onDetect={handleDetect}
-            onClear={handleClear}
-            loading={loading}
-            liveMode={liveMode}
-            onToggleLive={handleToggleLive}
-            liveChecking={liveChecking}
-          />
+          {mode === "file" ? (
+            <FileDropZone
+              onFileLoaded={handleFileLoaded}
+              loadedFile={loadedFile}
+              onRemoveFile={handleRemoveFile}
+              loading={loading}
+            />
+          ) : (
+            <TextInputCard
+              text={text}
+              setText={setText}
+              onDetect={handleDetect}
+              onClear={handleClear}
+              loading={loading}
+              liveMode={liveMode}
+              onToggleLive={handleToggleLive}
+              liveChecking={liveChecking}
+            />
+          )}
         </div>
 
         <div className="studio-right">
@@ -236,7 +277,7 @@ function HomePage() {
           )}
 
           {!loading && !mixedWarning && !error && result && (
-            mode === "mixed" ? (
+            mode === "mixed" || mode === "file" ? (
               <MixedResult result={result} />
             ) : (
               <ResultCard

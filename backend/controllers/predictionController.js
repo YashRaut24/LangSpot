@@ -48,14 +48,22 @@ const predict = async (req, res, next) => {
     }
 };
 
-// GET /api/history?language=French&search=hello
+// GET /api/history?language=French&search=hello&starred=true&tag=quote
 const getHistory = async (req, res, next) => {
     try {
-        const { language, search } = req.query;
+        const { language, search, starred, tag } = req.query;
         const filter = {};
 
         if (language && language !== "All") {
             filter.predictedLanguage = language;
+        }
+
+        if (starred === "true") {
+            filter.isStarred = true;
+        }
+
+        if (tag && tag.trim()) {
+            filter.tags = tag.trim().toLowerCase();
         }
 
         if (search && search.trim()) {
@@ -63,7 +71,10 @@ const getHistory = async (req, res, next) => {
             filter.text = { $regex: safeSearch, $options: "i" };
         }
 
-        const history = await Prediction.find(filter).sort({ createdAt: -1 });
+        const history = await Prediction.find(filter).sort({
+            isStarred: -1,
+            createdAt: -1,
+        });
         res.json(history);
     } catch (error) {
         next(error);
@@ -253,6 +264,68 @@ const predictBatch = async (req, res, next) => {
     }
 };
 
+// PATCH /api/history/:id/star
+const toggleStar = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ message: "Invalid check ID." });
+        }
+
+        const item = await Prediction.findById(id);
+        if (!item) {
+            return res.status(404).json({ message: "Check not found." });
+        }
+
+        item.isStarred = !item.isStarred;
+        await item.save();
+
+        res.json(item);
+    } catch (error) {
+        next(error);
+    }
+};
+
+// PATCH /api/history/:id/tags
+const updateTags = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const { tags } = req.body;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ message: "Invalid check ID." });
+        }
+
+        if (!Array.isArray(tags)) {
+            return res.status(400).json({ message: "Tags must be a list." });
+        }
+
+        const cleanedTags = [
+            ...new Set(
+                tags
+                    .filter((t) => typeof t === "string")
+                    .map((t) => t.trim().toLowerCase().slice(0, 20))
+                    .filter(Boolean)
+            ),
+        ].slice(0, 5);
+
+        const updated = await Prediction.findByIdAndUpdate(
+            id,
+            { tags: cleanedTags },
+            { new: true }
+        );
+
+        if (!updated) {
+            return res.status(404).json({ message: "Check not found." });
+        }
+
+        res.json(updated);
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     predict,
     getHistory,
@@ -262,5 +335,7 @@ module.exports = {
     predictMixed,
     submitFeedback,
     exportFeedbackCsv,
-    predictBatch
+    predictBatch,
+    toggleStar,
+    updateTags,
 };

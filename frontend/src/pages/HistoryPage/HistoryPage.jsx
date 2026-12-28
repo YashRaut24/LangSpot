@@ -1,10 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  clearAllHistory,
-  deleteHistoryItem,
-  fetchHistory,
-} from "../../services/api";
+import { clearAllHistory, deleteHistoryItem, fetchHistory, toggleHistoryStar, updateHistoryTags, } from "../../services/api";
 import HistoryItem from "../../components/HistoryItem/HistoryItem";
 import Loader from "../../components/Loader/Loader";
 import "./HistoryPage.css";
@@ -29,6 +25,8 @@ function HistoryPage() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [starredOnly, setStarredOnly] = useState(false);
+  const [activeTag, setActiveTag] = useState("");
 
   const loadHistory = useCallback(async () => {
     setLoading(true);
@@ -37,6 +35,8 @@ function HistoryPage() {
       const params = {};
       if (language !== "All") params.language = language;
       if (search.trim()) params.search = search.trim();
+      if (starredOnly) params.starred = "true";
+      if (activeTag) params.tag = activeTag;
       const data = await fetchHistory(params);
       setItems(data);
     } catch {
@@ -44,7 +44,7 @@ function HistoryPage() {
     } finally {
       setLoading(false);
     }
-  }, [language, search]);
+  }, [language, search, starredOnly, activeTag]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -59,6 +59,41 @@ function HistoryPage() {
       setItems((prev) => prev.filter((item) => item._id !== id));
     } catch {
       setError("Could not remove that entry. Please try again.");
+    }
+  };
+
+  const handleToggleStar = async (id) => {
+    try {
+      const updated = await toggleHistoryStar(id);
+      setItems((prev) => {
+        const next = prev.map((item) => (item._id === id ? updated : item));
+        if (starredOnly && !updated.isStarred) {
+          return next.filter((item) => item._id !== id);
+        }
+        return [...next].sort((a, b) => {
+          if (Boolean(b.isStarred) !== Boolean(a.isStarred)) {
+            return b.isStarred ? 1 : -1;
+          }
+          return new Date(b.createdAt) - new Date(a.createdAt);
+        });
+      });
+    } catch {
+      setError("Could not update star status. Please try again.");
+    }
+  };
+
+  const handleUpdateTags = async (id, tags) => {
+    try {
+      const updated = await updateHistoryTags(id, tags);
+      setItems((prev) => {
+        const next = prev.map((item) => (item._id === id ? updated : item));
+        if (activeTag && !updated.tags.includes(activeTag)) {
+          return next.filter((item) => item._id !== id);
+        }
+        return next;
+      });
+    } catch {
+      setError("Could not update tags. Please try again.");
     }
   };
 
@@ -114,8 +149,27 @@ function HistoryPage() {
             </option>
           ))}
         </select>
+        <button
+          type="button"
+          className={starredOnly ? "starred-filter-btn active" : "starred-filter-btn"}
+          onClick={() => setStarredOnly((prev) => !prev)}
+        >
+          {starredOnly ? "★ Starred" : "☆ Starred"}
+        </button>
       </div>
 
+      {activeTag && (
+        <div className="active-tag-bar">
+          <span>Filtered by tag: <strong>#{activeTag}</strong></span>
+          <button
+            type="button"
+            className="clear-tag-btn"
+            onClick={() => setActiveTag("")}
+          >
+            Clear ×
+          </button>
+        </div>
+      )}
       {loading && <Loader message="Loading your saved checks..." />}
 
       {!loading && error && <div className="history-error">{error}</div>}
@@ -125,7 +179,7 @@ function HistoryPage() {
           <div className="empty-stamp">∅</div>
           <h2 className="empty-title">No saved checks found</h2>
           <p className="empty-desc">
-            {search || language !== "All"
+            {search || language !== "All" || starredOnly || activeTag
               ? "Try clearing your search or choosing a different language."
               : "Once you spot a language, it will show up right here."}
           </p>
@@ -138,7 +192,14 @@ function HistoryPage() {
       {!loading && !error && items.length > 0 && (
         <div className="history-list">
           {items.map((item) => (
-            <HistoryItem key={item._id} item={item} onDelete={handleDelete} />
+            <HistoryItem
+              key={item._id}
+              item={item}
+              onDelete={handleDelete}
+              onToggleStar={handleToggleStar}
+              onUpdateTags={handleUpdateTags}
+              onTagClick={(tag) => setActiveTag(tag)}
+            />
           ))}
         </div>
       )}

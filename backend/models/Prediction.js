@@ -27,6 +27,8 @@ const predictionSchema = new mongoose.Schema(
         isCorrect: { type: Boolean, default: null },
         correctedLanguage: { type: String, default: null },
         feedbackAt: { type: Date, default: null },
+        isStarred: { type: Boolean, default: false },
+        tags: { type: [String], default: [] },
     },
     { timestamps: true }
 );

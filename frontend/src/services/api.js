@@ -55,4 +55,14 @@ export const predictBatchLanguages = async (lines) => {
     return data;
 };
 
+export const toggleHistoryStar = async (id) => {
+    const { data } = await api.patch(`/history/${id}/star`);
+    return data;
+};
+
+export const updateHistoryTags = async (id, tags) => {
+    const { data } = await api.patch(`/history/${id}/tags`, { tags });
+    return data;
+};
+
 export default api;

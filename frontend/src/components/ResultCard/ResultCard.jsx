@@ -1,6 +1,7 @@
 import ClueHighlighter from "../ClueHighlighter/ClueHighlighter";
 import ProbabilityBars from "../ProbabilityBars/ProbabilityBars";
 import FeedbackBar from "../FeedbackBar/FeedbackBar";
+import ShareBar from "../ShareBar/ShareBar";
 import "./ResultCard.css";
 
 function ResultCard({ result, onSave, saving }) {
@@ -27,6 +28,7 @@ function ResultCard({ result, onSave, saving }) {
       />
 
       <ProbabilityBars probabilities={result.topProbabilities} />
+      <ShareBar result={result} />
 
       {isSaved ? (
         <FeedbackBar

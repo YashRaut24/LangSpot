@@ -40,6 +40,12 @@ function Navbar({ theme, onToggleTheme }) {
               Batch
             </NavLink>
             <NavLink
+              to="/game"
+              className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
+            >
+              Quiz
+            </NavLink>
+            <NavLink
               to="/about"
               className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
             >

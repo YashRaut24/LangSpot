@@ -8,6 +8,7 @@ import StatsPage from "./pages/StatsPage/StatsPage";
 import AboutPage from "./pages/AboutPage/AboutPage";
 import NotFoundPage from "./pages/NotFoundPage/NotFoundPage";
 import BatchPage from "./pages/BatchPage/BatchPage";
+import GamePage from "./pages/GamePage/GamePage";
 import "./App.css";
 
 function getInitialTheme() {
@@ -39,6 +40,7 @@ function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/history" element={<HistoryPage />} />
             <Route path="/batch" element={<BatchPage />} />
+            <Route path="/game" element={<GamePage />} />
             <Route path="/stats" element={<StatsPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="*" element={<NotFoundPage />} />

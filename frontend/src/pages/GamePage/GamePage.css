@@ -1,0 +1,307 @@
+.game-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.scoreboard {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 18px;
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    border-radius: 16px;
+    box-shadow: 4px 4px 0px var(--shadow-color);
+}
+
+.score-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 68px;
+}
+
+.score-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+}
+
+.score-num {
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--sage);
+    font-variant-numeric: tabular-nums;
+}
+
+.score-box.bot .score-num {
+    color: var(--accent);
+}
+
+.score-vs {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+}
+
+.game-card,
+.game-finish-card {
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+    padding: 28px;
+}
+
+.round-meta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.round-pill {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+    white-space: nowrap;
+}
+
+.round-progress-track {
+    flex: 1;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--surface-tint);
+    border: 1.5px solid var(--border);
+    overflow: hidden;
+}
+
+.round-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: width 0.3s ease;
+}
+
+.mystery-quote {
+    padding: 28px 24px;
+    border-radius: 14px;
+    background: var(--bg);
+    border: 1.5px dashed var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 2.6vw, 1.85rem);
+    font-weight: 600;
+    line-height: 1.38;
+    color: var(--ink);
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.game-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.game-option {
+    padding: 15px 18px;
+    border-radius: 14px;
+    border: 2px solid var(--ink);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 3px 3px 0px var(--shadow-color);
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+}
+
+.game-option:hover:not(:disabled) {
+    background: var(--surface-tint);
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0px var(--shadow-color);
+}
+
+.game-option:disabled {
+    cursor: default;
+}
+
+.game-option.correct {
+    background: var(--sage-soft);
+    border-color: var(--sage);
+    color: var(--sage);
+    box-shadow: 3px 3px 0px var(--sage);
+}
+
+.game-option.wrong {
+    background: var(--danger-soft);
+    border-color: var(--danger);
+    color: var(--danger);
+    box-shadow: 3px 3px 0px var(--danger);
+}
+
+.game-option.dimmed {
+    opacity: 0.45;
+    box-shadow: none;
+}
+
+.reveal-panel {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1.5px dashed var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.reveal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.reveal-box {
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.reveal-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+}
+
+.reveal-verdict {
+    font-size: 0.94rem;
+    font-weight: 700;
+}
+
+.reveal-verdict.right {
+    color: var(--sage);
+}
+
+.reveal-verdict.wrong {
+    color: var(--danger);
+}
+
+.reveal-pending,
+.reveal-clues {
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+}
+
+.reveal-clues strong {
+    color: var(--ink);
+}
+
+.reveal-error {
+    font-size: 0.85rem;
+    color: var(--danger);
+    font-weight: 600;
+}
+
+.reveal-footer {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.game-primary-btn {
+    padding: 11px 22px;
+    border-radius: 999px;
+    border: 2px solid var(--ink);
+    background: var(--accent);
+    color: #fffdf8;
+    font-size: 0.94rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: var(--shadow-btn);
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+}
+
+.game-primary-btn:hover:not(:disabled) {
+    background: var(--accent-hover);
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0px var(--shadow-color);
+}
+
+.game-primary-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.game-finish-card {
+    text-align: center;
+    padding: 52px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.finish-stamp {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    border: 2.5px solid var(--accent);
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: rotate(-6deg);
+}
+
+.finish-title {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    color: var(--ink);
+}
+
+.finish-desc {
+    color: var(--ink-muted);
+    max-width: 420px;
+    margin-bottom: 6px;
+}
+
+@media (max-width: 680px) {
+
+    .game-card,
+    .game-finish-card {
+        padding: 20px 16px;
+    }
+
+    .game-options,
+    .reveal-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .reveal-footer {
+        justify-content: stretch;
+    }
+
+    .game-primary-btn {
+        width: 100%;
+    }
+}

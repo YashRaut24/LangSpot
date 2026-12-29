@@ -18,6 +18,12 @@ with open(BASE_DIR / "model" / "CountVector1.pkl", "rb") as f:
 with open(BASE_DIR / "model" / "LangModel.pkl", "rb") as f:
     model = load(f)
 
+with open(BASE_DIR / "model" / "CharVector.pkl", "rb") as f:
+    char_cv = load(f)
+
+with open(BASE_DIR / "model" / "CharLangModel.pkl", "rb") as f:
+    char_model = load(f)
+
 LABEL_FIX = {
     "Portugeese": "Portuguese",
     "Sweedish": "Swedish",
@@ -25,6 +31,11 @@ LABEL_FIX = {
 
 analyzer = cv.build_analyzer()
 
+def predict_probs(cleaned_text: str):
+    word_probs = model.predict_proba(cv.transform([cleaned_text]))[0]
+    char_probs = char_model.predict_proba(char_cv.transform([cleaned_text]))[0]
+    # 70% character patterns (short words & typos) + 30% whole words
+    return 0.7 * char_probs + 0.3 * word_probs
 
 def get_clue_words(cleaned_text: str, target_class_idx: int, limit: int = 12):
     tokens = analyzer(cleaned_text)
@@ -83,8 +94,7 @@ def detect_multiple_languages(text: str):
             if not seg_clean or len(seg_clean.split()) < 2:
                 continue
 
-            vec = cv.transform([seg_clean])
-            probs = model.predict_proba(vec)[0]
+            probs = predict_probs(seg_clean)
             top_idx = int(np.argmax(probs))
             confidence = float(probs[top_idx]) * 100
 
@@ -158,8 +168,7 @@ def predict_language(payload: TextRequest):
             },
         )
 
-    vector = cv.transform([cleaned])
-    probs = model.predict_proba(vector)[0]
+    probs = predict_probs(cleaned)
 
     scored = [
         {
@@ -218,8 +227,7 @@ def predict_mixed(payload: TextRequest):
             continue
 
         word_count = len(cleaned.split())
-        vector = cv.transform([cleaned])
-        probs = model.predict_proba(vector)[0]
+        probs = predict_probs(cleaned)
 
         top_idx = int(np.argmax(probs))
         raw_lang = model.classes_[top_idx]
@@ -304,8 +312,7 @@ def predict_batch(payload: BatchRequest):
             )
             continue
 
-        vector = cv.transform([cleaned])
-        probs = model.predict_proba(vector)[0]
+        probs = predict_probs(cleaned)
         top_idx = int(np.argmax(probs))
         raw_lang = model.classes_[top_idx]
         language = LABEL_FIX.get(raw_lang, raw_lang)
